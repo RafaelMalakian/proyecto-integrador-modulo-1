@@ -95,6 +95,7 @@ function cambiarSeccion(seccionId) {
 // Ejemplo 1: Obtener Personaje Aleatorio (Promesas)
 function obtenerPersonajeAleatoria() {
     const id = document.getElementById('personajeID').value;
+    mostrarCargando('simpsonQuoteResult');
     fetch(`https://thesimpsonsapi.com/api/characters/${id}`)
         .then(response => {
             if (!response.ok) throw new Error('No se pudieron obtener los personajes');
@@ -118,7 +119,7 @@ function obtenerPersonajeAleatoria() {
 // Ejemplo 2: Obtener Varios Personajes (Async/Await)
 async function obtenerVariasCitas() {
     const numCharacters = parseInt(document.getElementById('numCitas').value, 10);
-
+    mostrarCargando('simpsonQuotesResult');
     try {
         const response = await fetch('https://thesimpsonsapi.com/api/characters');
         if (!response.ok) throw new Error('No se pudieron obtener los personajes');
@@ -162,6 +163,7 @@ async function obtenerVariasCitas() {
 
 // Ejemplo 3: Obtener Otro Personaje Aleatorio (Fetch + Then)
 function otraCitaAleatoria() {
+   mostrarCargando('randomSimpsonQuote');
    fetch('https://thesimpsonsapi.com/api/characters')
         .then(response => {
             if (!response.ok) throw new Error('No se pudieron obtener los personajes');
@@ -189,7 +191,7 @@ function otraCitaAleatoria() {
 // Ejemplo 4: Buscar Personaje por Nombre (Async/Await)
 async function citaPorPersonaje() {
    const characterName = document.getElementById('simpsonCharacterName').value.trim().toLowerCase();
-
+   mostrarCargando('simpsonCharacterResult');
     try {
         const response = await fetch('https://thesimpsonsapi.com/api/characters');
         if (!response.ok) throw new Error('No se pudieron obtener los personajes');
@@ -228,5 +230,50 @@ async function citaPorPersonaje() {
 
     } catch (error) {
         document.getElementById('simpsonCharacterResult').innerHTML = `Error: ${error.message}`;
+    }
+}
+
+function mostrarCargando(id) {
+  document.getElementById(id).innerHTML = '<p class="loading">Cargando...</p>';
+}
+
+async function getEpisodes() {
+   const episodeName = document.getElementById('simpsonEpisodeName').value.trim().toLowerCase();
+   mostrarCargando('simpsonEpisodeResult');
+    try {
+        const response = await fetch('https://thesimpsonsapi.com/api/episodes');
+        if (!response.ok) throw new Error('No se pudieron obtener los personajes');
+        
+        const data = await response.json();
+        const episodes = data.results; 
+
+        const foundEpisodes = episodes.filter(char => 
+            char.name.toLowerCase().includes(episodeName)
+        );
+
+        if (foundEpisodes.length === 0) {
+            document.getElementById('simpsonEpisodeResult').innerHTML = `
+                <p>No se encontraron episodios con el nombre "<strong>${episodeName}</strong>"</p>
+            `;
+            return;
+        }
+
+        let html = `<h3>Resultados para "${episodeName}":</h3>`;
+        foundEpisodes.forEach(episode => {
+            html += `
+                <div class="ejemplo-api">
+                    <h4>${episode.name}</h4>
+                    <p><strong>Episodio:</strong> ${episode.episode_number}</p>
+                    <p><strong>Sinopsis:</strong> ${episode.synopsis.length}</p>
+                    <img src="https://cdn.thesimpsonsapi.com/500${episode.image_path}" 
+                         alt="${episode.name}" class="img-simpson">
+                </div>
+            `;
+        });
+
+        document.getElementById('simpsonEpisodeResult').innerHTML = html;
+
+    } catch (error) {
+        document.getElementById('simpsonEpisodeResult').innerHTML = `Error: ${error.message}`;
     }
 }
